@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>HKHAMEN Miner</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background: #111;
+      color: #eee;
+    }
+    #counter {
+      font-size: 2rem;
+      margin: 20px 0;
+    }
+    .btn {
+      background: #c49b3d;
+      color: #111;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>⛏️ HKHAMEN Miner</h1>
+  <p>هر یک ساعت می‌تونی یک HKM ماین کنی!</p>
+  <div id="counter">موجودی: 0 HKM</div>
+  <button class="btn" id="mineBtn">ماین کن</button>
+
+  <script>
+    // چک کن توی localStorage چیزی هست یا نه
+    let balance = parseInt(localStorage.getItem("balance")) || 0;
+    let lastMine = parseInt(localStorage.getItem("lastMine")) || 0;
+
+    const counter = document.getElementById("counter");
+    const mineBtn = document.getElementById("mineBtn");
+
+    function updateUI() {
+      counter.textContent = `موجودی: ${balance} HKM`;
+
+      const now = Date.now();
+      if (now - lastMine < 60 * 60 * 1000) {
+        mineBtn.disabled = true;
+        let remaining = 60 - Math.floor((now - lastMine) / 60000);
+        mineBtn.textContent = `باید ${remaining} دقیقه صبر کنی`;
+      } else {
+        mineBtn.disabled = false;
+        mineBtn.textContent = "ماین کن";
+      }
+    }
+
+    mineBtn.addEventListener("click", () => {
+      const now = Date.now();
+      if (now - lastMine >= 60 * 60 * 1000) {
+        balance++;
+        lastMine = now;
+        localStorage.setItem("balance", balance);
+        localStorage.setItem("lastMine", lastMine);
+        updateUI();
+      }
+    });
+
+    setInterval(updateUI, 1000);
+    updateUI();
+  </script>
+</body>
+</html>
